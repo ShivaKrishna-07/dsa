@@ -58,12 +58,16 @@
     "template": "deque<int> dq;\nfor (int i = 0; i < n; i++) {\n    while (!dq.empty() && dq.front() <= i - k) {\n        dq.pop_front();\n    }\n    while (!dq.empty() && nums[dq.back()] <= nums[i]) {\n        dq.pop_back();\n    }\n    dq.push_back(i);\n    if (i >= k - 1) ans.push_back(nums[dq.front()]);\n}",
     "explanation": "Combine specialized structures like deques and doubly linked lists with hash tables to achieve O(1) or linear amortized time complexity.",
     "problemsOrder": [
+      "implement-min-stack",
       "sliding-window-maximum",
-      "online-stock-span",
-      "the-celebrity-problem",
-      "rotting-oranges",
+      "trapping-rainwater",
+      "largest-rectangle-in-a-histogram",
+      "maximum-rectangles",
+      "stock-span-problem",
+      "celebrity-problem",
       "lru-cache",
-      "lfu-cache"
+      "lfu-cache",
+      "number-of-greater-elements-to-the-right"
     ]
   }
 ]

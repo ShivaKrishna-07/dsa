@@ -1,12 +1,12 @@
 ---
-title: "Online Stock Span"
+title: "Stock Span Problem"
 difficulty: "Medium"
 time: "O(1) amortized"
 space: "O(N)"
 platforms:
   leetcode: "https://leetcode.com/problems/online-stock-span/"
-  youtube: "https://www.youtube.com/results?search_query=online+stock+span+striver"
-  article: "https://takeuforward.org/data-structures/stock-span-problem"
+  youtube: "https://youtu.be/eay-zoSRkVc"
+  article: "https://takeuforward.org/data-structure-and-algorithm/stock-span-problem"
 ---
 
 ### Problem Statement

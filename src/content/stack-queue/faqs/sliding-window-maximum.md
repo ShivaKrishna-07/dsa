@@ -5,8 +5,8 @@ time: "O(N)"
 space: "O(K)"
 platforms:
   leetcode: "https://leetcode.com/problems/sliding-window-maximum/"
-  youtube: "https://www.youtube.com/watch?v=CZQGRp93K4k"
-  article: "https://takeuforward.org/data-structure/sliding-window-maximum/"
+  youtube: "https://youtu.be/NwBvene4Imo"
+  article: "https://takeuforward.org/data-structure-and-algorithm/sliding-window-maximum"
 ---
 
 ### Problem Statement

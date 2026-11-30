@@ -1,11 +1,11 @@
 ---
-title: "The Celebrity Problem"
+title: "Celebrity Problem"
 difficulty: "Medium"
 time: "O(N)"
 space: "O(1)"
 platforms:
   gfg: "https://practice.geeksforgeeks.org/problems/the-celebrity-problem/1"
-  youtube: "https://www.youtube.com/results?search_query=the+celebrity+problem+striver"
+  youtube: "https://youtu.be/cEadsbTeze4"
   article: "https://takeuforward.org/data-structure/celebrity-problem/"
 ---
 
@@ -46,7 +46,7 @@ Explanation: Both people know each other, so no celebrity exists.
 
 ### Intuition
 
-A celebrity has two strict conditions:
+A celebrity satisfies two strict properties:
 1. They know nobody (their row in `mat` has all `0`s).
 2. Everyone knows them (their column in `mat` has all `1`s except the diagonal).
 
@@ -99,4 +99,4 @@ public:
 ### Complexity Analysis
 
 - **Time Complexity:** `O(N)` because we eliminate one candidate in each of the `N - 1` steps and perform a single verification pass of `2N` checks.
-- **Space Complexity:** `O(1)` as only pointers and index variables are maintained.
+- **Space Complexity:** `O(1)` as only pointer and index variables are maintained.
