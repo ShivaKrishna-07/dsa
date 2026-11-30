@@ -40,5 +40,30 @@
     "template": "for (int i = n - 1; i >= 0; --i) {\n    while (!st.empty() && st.top() <= nums[i]) st.pop();\n    answer[i] = st.empty() ? -1 : st.top();\n    st.push(nums[i]);\n}",
     "explanation": "Each element enters and leaves the stack once, turning many quadratic scans into linear passes.",
     "problemsOrder": ["next-greater-element", "next-greater-element-ii", "next-smaller-element", "asteroid-collision", "sum-of-subarray-minimums", "sum-of-subarray-ranges", "remove-k-digits"]
+  },
+  {
+    "slug": "faqs",
+    "title": "FAQs",
+    "description": "Master advanced queue and stack designs, cache architectures, and interview-favorite patterns.",
+    "identify": [
+      "The problem asks to design caches or fast window/stream lookups",
+      "Requires combining hash maps with doubly linked lists or deques",
+      "Problems involve monotonic queues, stock spans, or celebrity elimination"
+    ],
+    "appearsIn": [
+      "Data structure design",
+      "Sliding window optimization",
+      "High-frequency interview questions"
+    ],
+    "template": "deque<int> dq;\nfor (int i = 0; i < n; i++) {\n    while (!dq.empty() && dq.front() <= i - k) {\n        dq.pop_front();\n    }\n    while (!dq.empty() && nums[dq.back()] <= nums[i]) {\n        dq.pop_back();\n    }\n    dq.push_back(i);\n    if (i >= k - 1) ans.push_back(nums[dq.front()]);\n}",
+    "explanation": "Combine specialized structures like deques and doubly linked lists with hash tables to achieve O(1) or linear amortized time complexity.",
+    "problemsOrder": [
+      "sliding-window-maximum",
+      "online-stock-span",
+      "the-celebrity-problem",
+      "rotting-oranges",
+      "lru-cache",
+      "lfu-cache"
+    ]
   }
 ]
