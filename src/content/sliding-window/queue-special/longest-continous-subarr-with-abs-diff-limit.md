@@ -1,41 +1,108 @@
 ---
-title: "Longest continous subarr with abs diff <= limit"
+title: "Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit"
 difficulty: "Medium"
 time: "O(N)"
-space: "O(1)"
+space: "O(N)"
 platforms:
-  leetcode: ""
-  gfg: ""
-  youtube: ""
-tags:
-  - "Sliding Window"
-  - "Queue / Special window"
+  leetcode: "https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/"
+  youtube: "https://www.youtube.com/results?search_query=longest+continuous+subarray+with+absolute+diff+less+than+or+equal+to+limit"
 ---
 
 ### Problem Statement
 
-Add the problem statement here.
-
-### Examples
+Given an array of integers `nums` and an integer `limit`, return the size of the longest **non-empty** subarray such that the absolute difference between any two elements of this subarray is less than or equal to `limit`.
 
 **Example 1:**
 ```text
-Input: 
-Output: 
-Explanation: 
+Input: nums = [8,2,4,7], limit = 4
+Output: 2
+Explanation: All subarrays are: 
+[8] with maximum absolute diff |8-8| = 0 <= 4.
+[8,2] with maximum absolute diff |8-2| = 6 > 4. 
+[2,4] with maximum absolute diff |2-4| = 2 <= 4.
+[2,4,7] with maximum absolute diff |2-7| = 5 > 4.
+[4,7] with maximum absolute diff |4-7| = 3 <= 4.
+[7] with maximum absolute diff |7-7| = 0 <= 4. 
+Therefore, the size of the longest subarray is 2.
 ```
 
 **Example 2:**
 ```text
-Input: 
-Output: 
-Explanation: 
+Input: nums = [10,1,2,4,7,2], limit = 5
+Output: 4
+Explanation: The subarray [2,4,7,2] is the longest since the maximum absolute diff is |2-7| = 5 <= 5.
 ```
+
+**Example 3:**
+```text
+Input: nums = [4,2,2,2,4,4,2,2], limit = 0
+Output: 3
+```
+
+**Constraints:**
+- `1 <= nums.length <= 10^5`
+- `1 <= nums[i] <= 10^9`
+- `0 <= limit <= 10^9`
+
+---
+
+### Intuition
+
+The maximum absolute difference between any two elements in a subarray is simply `max(window) - min(window)`.
+
+To check `max(window) - min(window) <= limit` in `O(1)` per step, we maintain two monotonic deques storing indices:
+- `maxDq` (decreasing): `maxDq.front()` holds the maximum element's index in `[l..r]`.
+- `minDq` (increasing): `minDq.front()` holds the minimum element's index in `[l..r]`.
+
+Whenever `nums[maxDq.front()] - nums[minDq.front()] > limit`, we advance `l` and pop any front index from `maxDq` or `minDq` that equals `l` before incrementing `l`.
 
 ---
 
 ### Code
 
-```javascript
-// Your code solution here
+```cpp
+class Solution {
+public:
+    int longestSubarray(vector<int>& nums, int limit) {
+        int n = nums.size();
+        deque<int> maxDq;
+        deque<int> minDq;
+        int l = 0;
+        int ans = 0;
+
+        for (int r = 0; r < n; r++) {
+            while (!maxDq.empty() && nums[maxDq.back()] <= nums[r]) {
+                maxDq.pop_back();
+            }
+            while (!minDq.empty() && nums[minDq.back()] >= nums[r]) {
+                minDq.pop_back();
+            }
+
+            maxDq.push_back(r);
+            minDq.push_back(r);
+
+            // Shrink from left until max - min inside window is within limit
+            while (nums[maxDq.front()] - nums[minDq.front()] > limit) {
+                if (maxDq.front() == l) {
+                    maxDq.pop_front();
+                }
+                if (minDq.front() == l) {
+                    minDq.pop_front();
+                }
+                l++;
+            }
+
+            ans = max(ans, r - l + 1);
+        }
+
+        return ans;
+    }
+};
 ```
+
+---
+
+### Complexity Analysis
+
+- **Time Complexity:** `O(N)` because each index is pushed and popped from each deque at most once.
+- **Space Complexity:** `O(N)` in the worst case for the two monotonic deques.

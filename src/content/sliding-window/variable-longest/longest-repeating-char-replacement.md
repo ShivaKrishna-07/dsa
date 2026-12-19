@@ -1,41 +1,82 @@
 ---
-title: "Longest Repeating char replacement"
+title: "Longest Repeating Character Replacement"
 difficulty: "Medium"
 time: "O(N)"
 space: "O(1)"
 platforms:
-  leetcode: ""
-  gfg: ""
-  youtube: ""
-tags:
-  - "Sliding Window"
-  - "Variable Window (Longest/Largest)"
+  leetcode: "https://leetcode.com/problems/longest-repeating-character-replacement/"
+  youtube: "https://youtu.be/_eNhaDCr6P0"
+  article: "https://takeuforward.org/data-structure/longest-repeating-character-replacement/"
 ---
 
 ### Problem Statement
 
-Add the problem statement here.
+You are given a string `s` and an integer `k`. You can choose any character of the string and change it to any other uppercase English character. You can perform this operation at most `k` times.
 
-### Examples
+Return the length of the longest substring containing the same letter you can get after performing the above operations.
 
 **Example 1:**
 ```text
-Input: 
-Output: 
-Explanation: 
+Input: s = "ABAB", k = 2
+Output: 4
+Explanation: Replace the two 'A's with two 'B's or vice versa.
 ```
 
 **Example 2:**
 ```text
-Input: 
-Output: 
-Explanation: 
+Input: s = "AABABBA", k = 1
+Output: 4
+Explanation: Replace the one 'A' in the middle with 'B' and form "AABBBBA".
+The substring "BBBB" has the longest repeating letters, which is 4.
 ```
+
+**Constraints:**
+- `1 <= s.length <= 10^5`
+- `s` consists of only uppercase English letters.
+- `0 <= k <= s.length`
+
+---
+
+### Intuition
+
+For any window `[l..r]`, the minimum replacements needed to make all characters identical is `(r - l + 1) - maxFreq`, where `maxFreq` is the frequency of the most common character in the window.
+
+We expand `r` and update `maxFreq`. Whenever `(r - l + 1) - maxFreq > k`, the window is invalid, so we shrink `l` by 1. Since we only care about finding a *longer* valid window than we have seen so far, `maxFreq` never needs to be decremented when shrinking `l`.
 
 ---
 
 ### Code
 
-```javascript
-// Your code solution here
+```cpp
+class Solution {
+public:
+    int characterReplacement(string s, int k) {
+        int freq[26] = {0};
+        int n = s.size();
+        int l = 0;
+        int maxFreq = 0;
+        int ans = 0;
+
+        for (int r = 0; r < n; r++) {
+            freq[s[r] - 'A']++;
+            maxFreq = max(maxFreq, freq[s[r] - 'A']);
+
+            if ((r - l + 1) - maxFreq > k) {
+                freq[s[l] - 'A']--;
+                l++;
+            }
+
+            ans = max(ans, r - l + 1);
+        }
+
+        return ans;
+    }
+};
 ```
+
+---
+
+### Complexity Analysis
+
+- **Time Complexity:** `O(N)` where `N` is the length of `s`.
+- **Space Complexity:** `O(1)` using a fixed 26-element frequency array.

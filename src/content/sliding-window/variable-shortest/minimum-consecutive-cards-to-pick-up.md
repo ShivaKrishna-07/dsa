@@ -1,41 +1,75 @@
 ---
-title: "Minimum consecutive cards to pick up"
+title: "Minimum Consecutive Cards to Pick Up"
 difficulty: "Medium"
 time: "O(N)"
-space: "O(1)"
+space: "O(N)"
 platforms:
-  leetcode: ""
-  gfg: ""
-  youtube: ""
-tags:
-  - "Sliding Window"
-  - "Variable Window (Shortest/Minimum)"
+  leetcode: "https://leetcode.com/problems/minimum-consecutive-cards-to-pick-up/"
+  youtube: "https://www.youtube.com/results?search_query=minimum+consecutive+cards+to+pick+up+leetcode+2260"
 ---
 
 ### Problem Statement
 
-Add the problem statement here.
+You are given an integer array `cards` where `cards[i]` represents the **value** of the `i-th` card. A pair of cards are **matching** if the cards have the **same** value.
 
-### Examples
+Return the **minimum** number of **consecutive** cards you have to pick up to have a pair of **matching** cards among the picked cards. If it is impossible to have matching cards, return `-1`.
 
 **Example 1:**
 ```text
-Input: 
-Output: 
-Explanation: 
+Input: cards = [3,4,2,3,4,7]
+Output: 4
+Explanation: We can pick up the cards [3,4,2,3] which contain a matching pair of cards with value 3. Note that picking up the cards [4,2,3,4] is also optimal.
 ```
 
 **Example 2:**
 ```text
-Input: 
-Output: 
-Explanation: 
+Input: cards = [1,0,5,3]
+Output: -1
+Explanation: There is no way to pick up a set of consecutive cards that contain a pair of matching cards.
 ```
+
+**Constraints:**
+- `1 <= cards.length <= 10^5`
+- `0 <= cards[i] <= 10^6`
+
+---
+
+### Intuition
+
+The shortest contiguous subarray containing at least one matching pair of cards is simply the minimum distance `i - lastIdx + 1` between two occurrences of the same card value.
+
+We store the most recent index of each card value in a hash map `last`:
+- If `cards[i]` was seen before at `last[cards[i]]`, update `ans = min(ans, i - last[cards[i]] + 1)`.
+- Update `last[cards[i]] = i`.
+- If no duplicate was ever found, return `-1`.
 
 ---
 
 ### Code
 
-```javascript
-// Your code solution here
+```cpp
+class Solution {
+public:
+    int minimumCardPickup(vector<int>& cards) {
+        unordered_map<int, int> last;
+        int n = cards.size();
+        int ans = INT_MAX;
+
+        for (int i = 0; i < n; i++) {
+            if (last.find(cards[i]) != last.end()) {
+                ans = min(ans, i - last[cards[i]] + 1);
+            }
+            last[cards[i]] = i;
+        }
+
+        return ans == INT_MAX ? -1 : ans;
+    }
+};
 ```
+
+---
+
+### Complexity Analysis
+
+- **Time Complexity:** `O(N)` where `N` is the number of cards.
+- **Space Complexity:** `O(N)` in the worst case to store the last seen index of each distinct card value.

@@ -2,66 +2,102 @@
   {
     "slug": "fixed-window",
     "title": "Fixed Window",
-    "description": "Window size remains constant.",
+    "description": "Maintain a window of constant size k, adding the incoming element and removing the outgoing element at each step.",
     "identify": [
-      "Add identification tips here"
+      "The subarray or substring size k is explicitly given or fixed",
+      "You need aggregates (sum, count, frequency map) over every contiguous segment of length k"
     ],
     "appearsIn": [
-      "Add places it appears here"
+      "Anagrams and permutation matching",
+      "Fixed-length subarray sums or bounds"
     ],
-    "template": "function solve() {\n  // Add template here\n}",
-    "explanation": "Add explanation here"
+    "template": "for (int r = 0; r < n; r++) {\n    add(nums[r]);\n    if (r - l + 1 > k) {\n        remove(nums[l]);\n        l++;\n    }\n    if (r - l + 1 == k) {\n        updateAnswer();\n    }\n}",
+    "explanation": "Expand the right pointer by one, shrink from the left once the window exceeds size k, and update the answer whenever the window size equals k.",
+    "problemsOrder": [
+      "first-ve-in-every-window",
+      "find-all-anagrams-in-str",
+      "max-points-u-can-obtain-from-cards",
+      "max-no-of-occurences-of-substr",
+      "substring-with-concatnatn-of-all-words"
+    ]
   },
   {
     "slug": "variable-longest",
     "title": "Variable Window (Longest/Largest)",
-    "description": "Window size expands to find the maximum valid subarray.",
+    "description": "Expand the window to grow the valid subarray or substring, shrinking from the left only when a constraint is violated.",
     "identify": [
-      "Add identification tips here"
+      "The problem asks for the longest or maximum-sum contiguous subarray/substring",
+      "Adding elements can break validity, while removing from the left restores it"
     ],
     "appearsIn": [
-      "Add places it appears here"
+      "Longest substring without/with at most k characters",
+      "Maximum erasure or subarray sum with constraints"
     ],
-    "template": "function solve() {\n  // Add template here\n}",
-    "explanation": "Add explanation here"
+    "template": "int l = 0;\nint ans = 0;\nfor (int r = 0; r < n; r++) {\n    add(s[r]);\n    while (invalid()) {\n        remove(s[l]);\n        l++;\n    }\n    ans = max(ans, r - l + 1);\n}",
+    "explanation": "Keep expanding r and updating state; whenever the window becomes invalid, advance l until it is valid again, then record the maximum length.",
+    "problemsOrder": [
+      "longest-substr-without-repeating-chars",
+      "longest-repeating-char-replacement",
+      "max-erase-value"
+    ]
   },
   {
     "slug": "variable-shortest",
     "title": "Variable Window (Shortest/Minimum)",
-    "description": "Window size shrinks to find the minimum valid subarray.",
+    "description": "Expand until the window satisfies the target condition, then shrink from the left as much as possible to minimize the length.",
     "identify": [
-      "Add identification tips here"
+      "The problem asks for the shortest or minimum contiguous subarray/substring satisfying a condition",
+      "Includes exact-K distinct element problems solved via atMost(K) - atMost(K - 1)"
     ],
     "appearsIn": [
-      "Add places it appears here"
+      "Minimum window substring / subsequence",
+      "Exact K distinct elements via two-pass counting"
     ],
-    "template": "function solve() {\n  // Add template here\n}",
-    "explanation": "Add explanation here"
+    "template": "int l = 0;\nint ans = INT_MAX;\nfor (int r = 0; r < n; r++) {\n    add(s[r]);\n    while (valid()) {\n        ans = min(ans, r - l + 1);\n        remove(s[l]);\n        l++;\n    }\n}",
+    "explanation": "Once the window satisfies the target condition, record the current length and greedily advance l while it remains valid.",
+    "problemsOrder": [
+      "minimum-consecutive-cards-to-pick-up",
+      "min-window-substring",
+      "min-window-subsequence",
+      "subarr-with-k-diff-integers"
+    ]
   },
   {
     "slug": "counting",
     "title": "Counting Sliding Window",
-    "description": "Using math or specific counting techniques on sliding window.",
+    "description": "Count valid subarrays or substrings by accumulating how many valid starting or ending positions exist for each window.",
     "identify": [
-      "Add identification tips here"
+      "The problem asks for the total number of valid substrings/subarrays",
+      "Once [l..r] is valid, all extensions to the right (or prefixes up to l) are also valid"
     ],
     "appearsIn": [
-      "Add places it appears here"
+      "Count substrings containing all required characters",
+      "Subarray counting with monotonic validity"
     ],
-    "template": "function solve() {\n  // Add template here\n}",
-    "explanation": "Add explanation here"
+    "template": "int l = 0;\nint ans = 0;\nfor (int r = 0; r < n; r++) {\n    add(s[r]);\n    while (valid()) {\n        ans += n - r;\n        remove(s[l]);\n        l++;\n    }\n}",
+    "explanation": "When a window [l..r] satisfies the condition, every substring starting at l and ending at r..n-1 is also valid, adding n - r to the count.",
+    "problemsOrder": [
+      "no-of-substr-containing-all-3-char"
+    ]
   },
   {
     "slug": "queue-special",
     "title": "Queue / Special window",
-    "description": "Using monotonic queues or specific data structures.",
+    "description": "Combine sliding windows with monotonic deques to track window extrema (max/min) in amortized O(1) per step.",
     "identify": [
-      "Add identification tips here"
+      "You need the maximum or minimum inside a moving window",
+      "Window validity depends on max(window) - min(window) or max(window) * len"
     ],
     "appearsIn": [
-      "Add places it appears here"
+      "Sliding window maximum",
+      "Bounded absolute difference or robot budget problems"
     ],
-    "template": "function solve() {\n  // Add template here\n}",
-    "explanation": "Add explanation here"
+    "template": "deque<int> dq;\nfor (int r = 0; r < n; r++) {\n    while (!dq.empty() && nums[dq.back()] <= nums[r]) {\n        dq.pop_back();\n    }\n    dq.push_back(r);\n    if (dq.front() <= r - k) {\n        dq.pop_front();\n    }\n}",
+    "explanation": "Maintain a monotonic deque of indices so the front always holds the window's extremum while stale or dominated indices are evicted.",
+    "problemsOrder": [
+      "sliding-window-max",
+      "longest-continous-subarr-with-abs-diff-limit",
+      "max-no-of-robots-within-budget"
+    ]
   }
 ]
