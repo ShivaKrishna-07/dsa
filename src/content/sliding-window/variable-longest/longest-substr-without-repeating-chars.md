@@ -43,11 +43,11 @@ Notice that the answer must be a substring, "pwke" is a subsequence and not a su
 
 ### Intuition
 
-We maintain a window `[l..r]` with all unique characters by storing each character's last seen index in an array `last[256]` initialized to `-1`.
+We maintain a window `[i..j]` containing only unique characters using a frequency map `mp`:
 
-When visiting character `s[r]`:
-- If `last[s[r]] >= l`, `s[r]` already appeared inside the current window, so we jump `l` directly to `last[s[r]] + 1`.
-- Update `last[s[r]] = r` and maximize `ans = max(ans, r - l + 1)`.
+1. Expand `j` by incrementing `mp[s[j]]++`.
+2. While `mp[s[j]] > 1`, `s[j]` is a duplicate inside the window, so shrink from `i` by decrementing `mp[s[i]]` (erasing when `0`) and incrementing `i++`.
+3. Update `maxi = max(maxi, j - i + 1)` and advance `j++`.
 
 ---
 
@@ -57,20 +57,28 @@ When visiting character `s[r]`:
 class Solution {
 public:
     int lengthOfLongestSubstring(string s) {
-        vector<int> last(256, -1);
         int n = s.size();
-        int l = 0;
-        int ans = 0;
+        unordered_map<char, int> mp;
+        int i = 0;
+        int j = 0;
+        int maxi = 0;
 
-        for (int r = 0; r < n; r++) {
-            if (last[s[r]] >= l) {
-                l = last[s[r]] + 1;
+        while (j < n) {
+            mp[s[j]]++;
+
+            while (i < n && mp[s[j]] > 1) {
+                mp[s[i]]--;
+                if (mp[s[i]] == 0) {
+                    mp.erase(s[i]);
+                }
+                i++;
             }
-            last[s[r]] = r;
-            ans = max(ans, r - l + 1);
+
+            maxi = max(maxi, j - i + 1);
+            j++;
         }
 
-        return ans;
+        return maxi;
     }
 };
 ```
@@ -79,5 +87,5 @@ public:
 
 ### Complexity Analysis
 
-- **Time Complexity:** `O(N)` where `N` is the length of `s`, with each character processed once.
-- **Space Complexity:** `O(1)` because the `last` array has a fixed size of 256 ASCII characters.
+- **Time Complexity:** `O(N)` where `N` is the length of `s`, because both `i` and `j` traverse `s` at most once.
+- **Space Complexity:** `O(min(N, M))` where `M` is the character set size for the frequency map.

@@ -81,16 +81,18 @@ public:
         // Run a word-aligned sliding window for each possible modulo offset
         for (int offset = 0; offset < wLen; offset++) {
             unordered_map<string, int> seen;
-            int l = offset;
+            int i = offset;
+            int j = offset;
             int cnt = 0;
 
-            for (int r = offset; r + wLen <= n; r += wLen) {
-                string w = s.substr(r, wLen);
+            while (j + wLen <= n) {
+                string w = s.substr(j, wLen);
 
                 if (need.find(w) == need.end()) {
                     seen.clear();
                     cnt = 0;
-                    l = r + wLen;
+                    j += wLen;
+                    i = j;
                     continue;
                 }
 
@@ -99,19 +101,21 @@ public:
 
                 // Shrink left until word count no longer exceeds required frequency
                 while (seen[w] > need[w]) {
-                    string leftW = s.substr(l, wLen);
+                    string leftW = s.substr(i, wLen);
                     seen[leftW]--;
                     cnt--;
-                    l += wLen;
+                    i += wLen;
                 }
 
                 if (cnt == m) {
-                    res.push_back(l);
-                    string leftW = s.substr(l, wLen);
+                    res.push_back(i);
+                    string leftW = s.substr(i, wLen);
                     seen[leftW]--;
                     cnt--;
-                    l += wLen;
+                    i += wLen;
                 }
+
+                j += wLen;
             }
         }
 

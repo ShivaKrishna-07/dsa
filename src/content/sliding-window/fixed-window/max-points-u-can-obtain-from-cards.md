@@ -47,11 +47,11 @@ Output: 55
 
 ### Intuition
 
-Picking `k` cards from the left and right ends is equivalent to leaving a contiguous subarray of `n - k` cards in the middle, or directly sliding from picking `k` cards from the left to picking `0` from the left and `k` from the right:
+Picking `k` cards from the left and right ends is equivalent to leaving a contiguous subarray of `n - k` cards in the middle. To maximize the score of the `k` picked cards, we minimize the sum of the middle window of size `winSize = n - k`:
 
-1. Start by summing the first `k` cards on the left: `lSum`. Set `ans = lSum`.
-2. In each step `i` from `k - 1` down to `0`, drop `cardPoints[i]` from `lSum` and add `cardPoints[rIdx]` to `rSum` (where `rIdx` starts at `n - 1` and moves left).
-3. Update `ans = max(ans, lSum + rSum)`.
+1. Compute `total` sum of `cardPoints`. If `winSize == 0`, return `total`.
+2. Slide a fixed window `[i..j]` of size `winSize` across `cardPoints` to find the minimum window sum `mini`.
+3. Return `total - mini`.
 
 ---
 
@@ -62,24 +62,34 @@ class Solution {
 public:
     int maxScore(vector<int>& cardPoints, int k) {
         int n = cardPoints.size();
-        int lSum = 0;
-
-        for (int i = 0; i < k; i++) {
-            lSum += cardPoints[i];
+        int total = 0;
+        for (int x : cardPoints) {
+            total += x;
         }
 
-        int ans = lSum;
-        int rSum = 0;
-        int rIdx = n - 1;
-
-        for (int i = k - 1; i >= 0; i--) {
-            lSum -= cardPoints[i];
-            rSum += cardPoints[rIdx];
-            rIdx--;
-            ans = max(ans, lSum + rSum);
+        int winSize = n - k;
+        if (winSize == 0) {
+            return total;
         }
 
-        return ans;
+        int i = 0;
+        int j = 0;
+        int sum = 0;
+        int mini = INT_MAX;
+
+        while (j < n) {
+            sum += cardPoints[j];
+
+            if (j - i + 1 == winSize) {
+                mini = min(mini, sum);
+                sum -= cardPoints[i];
+                i++;
+            }
+
+            j++;
+        }
+
+        return total - mini;
     }
 };
 ```

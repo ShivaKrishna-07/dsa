@@ -47,13 +47,14 @@ Since the largest window of s only has one 'a', return empty string.
 
 ### Intuition
 
-We track how many characters from `t` are still needed using a frequency array `need[128]` and a counter `rem = t.size()`.
+We track the required character counts from `t` using a frequency map `mp` and a matched character counter `cnt = 0`.
 
-1. Expand `r`: if `need[s[r]] > 0`, decrement `rem` (we satisfied one required character). Always decrement `need[s[r]]`.
-2. While `rem == 0`, the current window `[l..r]` contains all characters of `t`:
-   - Update `minLen` and `startIdx` if `r - l + 1 < minLen`.
-   - Shrink from `l`: increment `need[s[l]]`. If `need[s[l]] > 0`, a required character just left the window, so increment `rem`.
-   - Advance `l++`.
+1. Expand `j`: if `mp[s[j]] > 0`, increment `cnt++` (we satisfied one required character). Always decrement `mp[s[j]]--`.
+2. While `cnt == t.size()`, the current window `[i..j]` contains all characters of `t`:
+   - Update `minLen` and `sIdx` if `j - i + 1 < minLen`.
+   - Shrink from `i`: increment `mp[s[i]]++`. If `mp[s[i]] > 0`, a required character just left the window, so decrement `cnt--`.
+   - Advance `i++`.
+3. Advance `j++`.
 
 ---
 
@@ -64,44 +65,42 @@ class Solution {
 public:
     string minWindow(string s, string t) {
         int n = s.size();
-        int m = t.size();
-        if (n < m) {
-            return "";
+        unordered_map<char, int> mp;
+        for (char ch : t) {
+            mp[ch]++;
         }
 
-        int need[128] = {0};
-        for (char c : t) {
-            need[c]++;
-        }
-
-        int l = 0;
-        int rem = m;
+        int i = 0;
+        int j = 0;
+        int cnt = 0;
+        int sIdx = -1;
         int minLen = INT_MAX;
-        int start = 0;
 
-        for (int r = 0; r < n; r++) {
-            // Only characters still required by t reduce the remaining count
-            if (need[s[r]] > 0) {
-                rem--;
+        while (j < n) {
+            // Only characters still required by t increase the matched count
+            if (mp[s[j]] > 0) {
+                cnt++;
             }
-            need[s[r]]--;
+            mp[s[j]]--;
 
-            while (rem == 0) {
-                if (r - l + 1 < minLen) {
-                    minLen = r - l + 1;
-                    start = l;
+            while (cnt == t.size()) {
+                if (j - i + 1 < minLen) {
+                    minLen = j - i + 1;
+                    sIdx = i;
                 }
 
-                need[s[l]]++;
-                // Positive need after restoring means a mandatory character was evicted
-                if (need[s[l]] > 0) {
-                    rem++;
+                mp[s[i]]++;
+                // Positive count after restoring means a mandatory character was evicted
+                if (mp[s[i]] > 0) {
+                    cnt--;
                 }
-                l++;
+                i++;
             }
+
+            j++;
         }
 
-        return minLen == INT_MAX ? "" : s.substr(start, minLen);
+        return sIdx == -1 ? "" : s.substr(sIdx, minLen);
     }
 };
 ```

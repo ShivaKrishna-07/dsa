@@ -39,9 +39,9 @@ The substring "BBBB" has the longest repeating letters, which is 4.
 
 ### Intuition
 
-For any window `[l..r]`, the minimum replacements needed to make all characters identical is `(r - l + 1) - maxFreq`, where `maxFreq` is the frequency of the most common character in the window.
+For any window `[i..j]`, the minimum replacements needed to make all characters identical is `(j - i + 1) - maxFreq`, where `maxFreq` is the frequency of the most common character in the window.
 
-We expand `r` and update `maxFreq`. Whenever `(r - l + 1) - maxFreq > k`, the window is invalid, so we shrink `l` by 1. Since we only care about finding a *longer* valid window than we have seen so far, `maxFreq` never needs to be decremented when shrinking `l`.
+We expand `j` and update `maxFreq`. Whenever `(j - i + 1) - maxFreq > k`, the window is invalid, so we shrink `i` by 1. Since we only care about finding a *longer* valid window than we have seen so far, `maxFreq` never needs to be decremented when shrinking `i`.
 
 ---
 
@@ -53,23 +53,25 @@ public:
     int characterReplacement(string s, int k) {
         int freq[26] = {0};
         int n = s.size();
-        int l = 0;
+        int i = 0;
+        int j = 0;
         int maxFreq = 0;
-        int ans = 0;
+        int maxi = 0;
 
-        for (int r = 0; r < n; r++) {
-            freq[s[r] - 'A']++;
-            maxFreq = max(maxFreq, freq[s[r] - 'A']);
+        while (j < n) {
+            freq[s[j] - 'A']++;
+            maxFreq = max(maxFreq, freq[s[j] - 'A']);
 
-            if ((r - l + 1) - maxFreq > k) {
-                freq[s[l] - 'A']--;
-                l++;
+            while (i < n && (j - i + 1) - maxFreq > k) {
+                freq[s[i] - 'A']--;
+                i++;
             }
 
-            ans = max(ans, r - l + 1);
+            maxi = max(maxi, j - i + 1);
+            j++;
         }
 
-        return ans;
+        return maxi;
     }
 };
 ```

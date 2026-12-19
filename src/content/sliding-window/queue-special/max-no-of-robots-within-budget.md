@@ -43,16 +43,16 @@ Explanation: No robot can be run that does not exceed the budget, so we return 0
 
 ### Intuition
 
-For any contiguous window `[l..r]` of length `k = r - l + 1`, the cost is:
-`cost = max(chargeTimes[l..r]) + (r - l + 1) * sum(runningCosts[l..r])`
+For any contiguous window `[i..j]` of length `k = j - i + 1`, the cost is:
+`cost = max(chargeTimes[i..j]) + (j - i + 1) * sum(runningCosts[i..j])`
 
-Because `chargeTimes` and `runningCosts` are positive, expanding the window can only increase both `max(chargeTimes)` and `(r - l + 1) * sum(runningCosts)`. This monotonicity allows a sliding window with a **Monotonic Decreasing Deque** `dq` to track `max(chargeTimes)` in `O(1)` amortized time:
-1. Push `r` into `dq` (popping smaller charge times from the back) and add `runningCosts[r]` to `runSum`.
-2. While the window is non-empty and `chargeTimes[dq.front()] + (r - l + 1) * runSum > budget`:
-   - Subtract `runningCosts[l]` from `runSum`.
-   - If `dq.front() == l`, pop `dq.front()`.
-   - Increment `l`.
-3. Update `ans = max(ans, r - l + 1)`.
+Because `chargeTimes` and `runningCosts` are positive, expanding the window can only increase both `max(chargeTimes)` and `(j - i + 1) * sum(runningCosts)`. This monotonicity allows a sliding window with a **Monotonic Decreasing Deque** `dq` to track `max(chargeTimes)` in `O(1)` amortized time:
+1. Push `j` into `dq` (popping smaller charge times from the back) and add `runningCosts[j]` to `runSum`.
+2. While `i <= j` and `chargeTimes[dq.front()] + (j - i + 1) * runSum > budget`:
+   - Subtract `runningCosts[i]` from `runSum`.
+   - If `dq.front() == i`, pop `dq.front()`.
+   - Increment `i`.
+3. Update `maxi = max(maxi, j - i + 1)` and advance `j++`.
 
 ---
 
@@ -65,29 +65,31 @@ public:
         int n = chargeTimes.size();
         deque<int> dq;
         long long runSum = 0;
-        int l = 0;
-        int ans = 0;
+        int i = 0;
+        int j = 0;
+        int maxi = 0;
 
-        for (int r = 0; r < n; r++) {
-            while (!dq.empty() && chargeTimes[dq.back()] <= chargeTimes[r]) {
+        while (j < n) {
+            while (!dq.empty() && chargeTimes[dq.back()] <= chargeTimes[j]) {
                 dq.pop_back();
             }
-            dq.push_back(r);
-            runSum += runningCosts[r];
+            dq.push_back(j);
+            runSum += runningCosts[j];
 
             // Shrink window until total cost fits within budget
-            while (l <= r && chargeTimes[dq.front()] + (long long)(r - l + 1) * runSum > budget) {
-                runSum -= runningCosts[l];
-                if (dq.front() == l) {
+            while (i <= j && chargeTimes[dq.front()] + (long long)(j - i + 1) * runSum > budget) {
+                runSum -= runningCosts[i];
+                if (dq.front() == i) {
                     dq.pop_front();
                 }
-                l++;
+                i++;
             }
 
-            ans = max(ans, r - l + 1);
+            maxi = max(maxi, j - i + 1);
+            j++;
         }
 
-        return ans;
+        return maxi;
     }
 };
 ```

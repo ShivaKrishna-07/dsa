@@ -61,24 +61,27 @@ public:
         int n = arr.size();
         deque<int> dq;
         vector<int> res;
-        int l = 0;
+        int i = 0;
+        int j = 0;
 
-        for (int r = 0; r < n; r++) {
-            if (arr[r] < 0) {
-                dq.push_back(r);
+        while (j < n) {
+            if (arr[j] < 0) {
+                dq.push_back(j);
             }
 
-            if (r - l + 1 == k) {
+            if (j - i + 1 == k) {
                 if (dq.empty()) {
                     res.push_back(0);
                 } else {
                     res.push_back(arr[dq.front()]);
-                    if (dq.front() == l) {
+                    if (dq.front() == i) {
                         dq.pop_front();
                     }
                 }
-                l++;
+                i++;
             }
+
+            j++;
         }
 
         return res;

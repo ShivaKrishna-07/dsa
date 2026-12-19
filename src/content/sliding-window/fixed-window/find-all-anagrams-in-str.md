@@ -67,19 +67,21 @@ public:
         }
 
         vector<int> res;
-        int l = 0;
+        int i = 0;
+        int j = 0;
 
-        for (int r = 0; r < n; r++) {
-            win[s[r] - 'a']++;
+        while (j < n) {
+            win[s[j] - 'a']++;
 
-            if (r - l + 1 > k) {
-                win[s[l] - 'a']--;
-                l++;
+            if (j - i + 1 == k) {
+                if (win == need) {
+                    res.push_back(i);
+                }
+                win[s[i] - 'a']--;
+                i++;
             }
 
-            if (r - l + 1 == k && win == need) {
-                res.push_back(l);
-            }
+            j++;
         }
 
         return res;

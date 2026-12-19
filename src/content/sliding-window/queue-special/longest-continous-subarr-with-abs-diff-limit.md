@@ -50,11 +50,11 @@ Output: 3
 
 The maximum absolute difference between any two elements in a subarray is simply `max(window) - min(window)`.
 
-To check `max(window) - min(window) <= limit` in `O(1)` per step, we maintain two monotonic deques storing indices:
-- `maxDq` (decreasing): `maxDq.front()` holds the maximum element's index in `[l..r]`.
-- `minDq` (increasing): `minDq.front()` holds the minimum element's index in `[l..r]`.
+To check `max(window) - min(window) <= limit` in `O(1)` per step, we maintain two monotonic deques storing indices for window `[i..j]`:
+- `maxDq` (decreasing): `maxDq.front()` holds the maximum element's index in `[i..j]`.
+- `minDq` (increasing): `minDq.front()` holds the minimum element's index in `[i..j]`.
 
-Whenever `nums[maxDq.front()] - nums[minDq.front()] > limit`, we advance `l` and pop any front index from `maxDq` or `minDq` that equals `l` before incrementing `l`.
+Whenever `nums[maxDq.front()] - nums[minDq.front()] > limit`, we advance `i` and pop any front index from `maxDq` or `minDq` that equals `i` before incrementing `i`.
 
 ---
 
@@ -67,35 +67,37 @@ public:
         int n = nums.size();
         deque<int> maxDq;
         deque<int> minDq;
-        int l = 0;
-        int ans = 0;
+        int i = 0;
+        int j = 0;
+        int maxi = 0;
 
-        for (int r = 0; r < n; r++) {
-            while (!maxDq.empty() && nums[maxDq.back()] <= nums[r]) {
+        while (j < n) {
+            while (!maxDq.empty() && nums[maxDq.back()] <= nums[j]) {
                 maxDq.pop_back();
             }
-            while (!minDq.empty() && nums[minDq.back()] >= nums[r]) {
+            while (!minDq.empty() && nums[minDq.back()] >= nums[j]) {
                 minDq.pop_back();
             }
 
-            maxDq.push_back(r);
-            minDq.push_back(r);
+            maxDq.push_back(j);
+            minDq.push_back(j);
 
             // Shrink from left until max - min inside window is within limit
-            while (nums[maxDq.front()] - nums[minDq.front()] > limit) {
-                if (maxDq.front() == l) {
+            while (i < n && nums[maxDq.front()] - nums[minDq.front()] > limit) {
+                if (maxDq.front() == i) {
                     maxDq.pop_front();
                 }
-                if (minDq.front() == l) {
+                if (minDq.front() == i) {
                     minDq.pop_front();
                 }
-                l++;
+                i++;
             }
 
-            ans = max(ans, r - l + 1);
+            maxi = max(maxi, j - i + 1);
+            j++;
         }
 
-        return ans;
+        return maxi;
     }
 };
 ```

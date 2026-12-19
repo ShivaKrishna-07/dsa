@@ -36,12 +36,10 @@ Explanation: There is no way to pick up a set of consecutive cards that contain 
 
 ### Intuition
 
-The shortest contiguous subarray containing at least one matching pair of cards is simply the minimum distance `i - lastIdx + 1` between two occurrences of the same card value.
-
-We store the most recent index of each card value in a hash map `last`:
-- If `cards[i]` was seen before at `last[cards[i]]`, update `ans = min(ans, i - last[cards[i]] + 1)`.
-- Update `last[cards[i]] = i`.
-- If no duplicate was ever found, return `-1`.
+We slide a window `[i..j]` using a frequency map `mp`:
+- Expand `j` by incrementing `mp[cards[j]]++`.
+- While `mp[cards[j]] > 1`, the window `[i..j]` contains a matching pair (`cards[j]`), so we update `mini = min(mini, j - i + 1)` and shrink from `i` (`mp[cards[i]]--`, `i++`) to find the shortest possible window ending at `j`.
+- Advance `j++`. If no matching pair was ever found, return `-1`.
 
 ---
 
@@ -51,18 +49,25 @@ We store the most recent index of each card value in a hash map `last`:
 class Solution {
 public:
     int minimumCardPickup(vector<int>& cards) {
-        unordered_map<int, int> last;
         int n = cards.size();
-        int ans = INT_MAX;
+        unordered_map<int, int> mp;
+        int i = 0;
+        int j = 0;
+        int mini = INT_MAX;
 
-        for (int i = 0; i < n; i++) {
-            if (last.find(cards[i]) != last.end()) {
-                ans = min(ans, i - last[cards[i]] + 1);
+        while (j < n) {
+            mp[cards[j]]++;
+
+            while (i < n && mp[cards[j]] > 1) {
+                mini = min(mini, j - i + 1);
+                mp[cards[i]]--;
+                i++;
             }
-            last[cards[i]] = i;
+
+            j++;
         }
 
-        return ans == INT_MAX ? -1 : ans;
+        return mini == INT_MAX ? -1 : mini;
     }
 };
 ```

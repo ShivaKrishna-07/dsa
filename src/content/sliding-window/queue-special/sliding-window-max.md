@@ -45,11 +45,12 @@ Output: [1]
 
 ### Intuition
 
-To get the maximum in every window of size `k` in `O(N)` time, we maintain a **Monotonic Decreasing Deque** of indices:
-1. Remove any front index `<= r - k` because it has fallen out of the current window.
-2. Pop all indices from the back whose values are `<= nums[r]` since they can never be the maximum while `nums[r]` is in the window.
-3. Push `r` to the back.
-4. Once `r >= k - 1`, `nums[dq.front()]` is the maximum for the current window.
+To get the maximum in every window of size `k` in `O(N)` time, we maintain a **Monotonic Decreasing Deque** of indices using window `[i..j]`:
+1. Pop all indices from the back whose values are `<= nums[j]` since they can never be the maximum while `nums[j]` is in the window, then push `j`.
+2. Once `j - i + 1 == k`:
+   - `nums[dq.front()]` is the maximum for the current window.
+   - If `dq.front() == i`, pop it from the front as `i` leaves the window, then increment `i++`.
+3. Advance `j++`.
 
 ---
 
@@ -62,22 +63,26 @@ public:
         int n = nums.size();
         deque<int> dq;
         vector<int> res;
+        int i = 0;
+        int j = 0;
 
-        for (int r = 0; r < n; r++) {
-            if (!dq.empty() && dq.front() <= r - k) {
-                dq.pop_front();
-            }
-
-            // Discard smaller elements from back as they are dominated by nums[r]
-            while (!dq.empty() && nums[dq.back()] <= nums[r]) {
+        while (j < n) {
+            // Discard smaller elements from back as they are dominated by nums[j]
+            while (!dq.empty() && nums[dq.back()] <= nums[j]) {
                 dq.pop_back();
             }
 
-            dq.push_back(r);
+            dq.push_back(j);
 
-            if (r >= k - 1) {
+            if (j - i + 1 == k) {
                 res.push_back(nums[dq.front()]);
+                if (dq.front() == i) {
+                    dq.pop_front();
+                }
+                i++;
             }
+
+            j++;
         }
 
         return res;

@@ -36,10 +36,11 @@ Explanation: The optimal subarray here is [5,2,1] or [1,2,5].
 
 ### Intuition
 
-Since all elements are positive, maximizing the sum of a unique-element subarray fits a standard variable-size sliding window:
-1. Maintain a hash set `seen` of elements currently in `[l..r]` and their running `sum`.
-2. Before adding `nums[r]`, while `nums[r]` is already in `seen`, remove `nums[l]` from `seen`, subtract `nums[l]` from `sum`, and increment `l`.
-3. Insert `nums[r]`, add it to `sum`, and update `ans = max(ans, sum)`.
+Since all elements are positive, maximizing the sum of a unique-element subarray fits a standard variable-size sliding window `[i..j]`:
+1. Maintain a frequency map `mp` of elements in `[i..j]` and their running `sum`.
+2. Expand `j` by incrementing `mp[nums[j]]++` and adding `nums[j]` to `sum`.
+3. While `mp[nums[j]] > 1`, shrink from `i` by decrementing `mp[nums[i]]`, subtracting `nums[i]` from `sum`, and advancing `i++`.
+4. Update `maxi = max(maxi, sum)` and advance `j++`.
 
 ---
 
@@ -49,25 +50,28 @@ Since all elements are positive, maximizing the sum of a unique-element subarray
 class Solution {
 public:
     int maximumUniqueSubarray(vector<int>& nums) {
-        unordered_set<int> seen;
+        unordered_map<int, int> mp;
         int n = nums.size();
-        int l = 0;
+        int i = 0;
+        int j = 0;
         int sum = 0;
-        int ans = 0;
+        int maxi = 0;
 
-        for (int r = 0; r < n; r++) {
-            while (seen.count(nums[r])) {
-                seen.erase(nums[l]);
-                sum -= nums[l];
-                l++;
+        while (j < n) {
+            mp[nums[j]]++;
+            sum += nums[j];
+
+            while (i < n && mp[nums[j]] > 1) {
+                mp[nums[i]]--;
+                sum -= nums[i];
+                i++;
             }
 
-            seen.insert(nums[r]);
-            sum += nums[r];
-            ans = max(ans, sum);
+            maxi = max(maxi, sum);
+            j++;
         }
 
-        return ans;
+        return maxi;
     }
 };
 ```

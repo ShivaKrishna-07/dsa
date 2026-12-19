@@ -43,13 +43,11 @@ Output: 1
 
 ### Intuition
 
-For every index `i` (treated as the right endpoint of a substring), we want to know how many valid substrings end at `i`.
-
-Track the last seen index of `'a'`, `'b'`, and `'c'` in `last[3]` (initialized to `-1`):
-- At index `i`, update `last[s[i] - 'a'] = i`.
-- Let `minIdx = min({last[0], last[1], last[2]})`.
-- If `minIdx != -1`, then the shortest valid window ending at `i` starts at `minIdx`, and every starting index `0, 1, ..., minIdx` also forms a valid substring ending at `i`.
-- Therefore, `minIdx + 1` valid substrings end at `i`.
+We slide a window `[i..j]` using a frequency map `mp` for `'a'`, `'b'`, and `'c'`:
+1. Expand `j` by incrementing `mp[s[j]]++`.
+2. While `mp.size() == 3`, the window `[i..j]` contains all three characters. Every substring starting at `i` and ending at `j, j + 1, ..., n - 1` is also valid, so we add `n - j` to `ans`.
+3. Shrink from `i` (`mp[s[i]]--`, erasing if `0`, and `i++`) to count for the next starting position.
+4. Advance `j++`.
 
 ---
 
@@ -59,16 +57,25 @@ Track the last seen index of `'a'`, `'b'`, and `'c'` in `last[3]` (initialized t
 class Solution {
 public:
     int numberOfSubstrings(string s) {
-        int last[3] = {-1, -1, -1};
         int n = s.size();
+        unordered_map<char, int> mp;
+        int i = 0;
+        int j = 0;
         int ans = 0;
 
-        for (int i = 0; i < n; i++) {
-            last[s[i] - 'a'] = i;
-            int minIdx = min({last[0], last[1], last[2]});
-            if (minIdx != -1) {
-                ans += minIdx + 1;
+        while (j < n) {
+            mp[s[j]]++;
+
+            while (mp.size() == 3) {
+                ans += n - j;
+                mp[s[i]]--;
+                if (mp[s[i]] == 0) {
+                    mp.erase(s[i]);
+                }
+                i++;
             }
+
+            j++;
         }
 
         return ans;

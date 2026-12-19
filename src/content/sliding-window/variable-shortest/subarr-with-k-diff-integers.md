@@ -39,15 +39,16 @@ Explanation: Subarrays formed with exactly 3 different integers: [1,2,1,3], [2,1
 
 ### Intuition
 
-Directly counting subarrays with *exact* `k` distinct elements in one sliding window is tricky because shrinking `l` might drop valid subarrays when duplicates exist.
+Directly counting subarrays with *exact* `k` distinct elements in one sliding window is tricky because shrinking `i` might drop valid subarrays when duplicates exist.
 
 Instead, we use the inclusion-exclusion identity:
 `exact(k) = atMost(k) - atMost(k - 1)`
 
-For `atMost(k)`:
-- Expand `r` and increment `freq[nums[r]]`.
-- While the number of distinct elements exceeds `k`, decrement `freq[nums[l]]` (erasing when `0`) and increment `l`.
-- Once valid, every subarray ending at `r` and starting anywhere in `[l..r]` has at most `k` distinct integers, so add `(r - l + 1)` to the count.
+For `find(nums, k)` (subarrays with at most `k` distinct elements):
+- Expand `j` and increment `mp[nums[j]]++`.
+- While `i < n && mp.size() > k`, decrement `mp[nums[i]]` (erasing when `0`) and increment `i++`.
+- If `mp.size() <= k`, every subarray ending at `j` and starting anywhere in `[i..j]` is valid, so add `j - i + 1` to `ans`.
+- Advance `j++`.
 
 ---
 
@@ -56,29 +57,33 @@ For `atMost(k)`:
 ```cpp
 class Solution {
 private:
-    int atMost(vector<int>& nums, int k) {
+    int find(vector<int>& nums, int k) {
         if (k == 0) {
             return 0;
         }
 
-        unordered_map<int, int> freq;
         int n = nums.size();
-        int l = 0;
         int ans = 0;
+        unordered_map<int, int> mp;
+        int i = 0;
+        int j = 0;
 
-        for (int r = 0; r < n; r++) {
-            freq[nums[r]]++;
+        while (j < n) {
+            mp[nums[j]]++;
 
-            while (freq.size() > k) {
-                freq[nums[l]]--;
-                if (freq[nums[l]] == 0) {
-                    freq.erase(nums[l]);
+            while (i < n && mp.size() > k) {
+                mp[nums[i]]--;
+                if (mp[nums[i]] == 0) {
+                    mp.erase(nums[i]);
                 }
-                l++;
+                i++;
             }
 
-            // All subarrays ending at r with start in [l..r] are valid
-            ans += r - l + 1;
+            // All subarrays ending at j with start in [i..j] are valid
+            if (mp.size() <= k) {
+                ans += j - i + 1;
+            }
+            j++;
         }
 
         return ans;
@@ -86,7 +91,7 @@ private:
 
 public:
     int subarraysWithKDistinct(vector<int>& nums, int k) {
-        return atMost(nums, k) - atMost(nums, k - 1);
+        return find(nums, k) - find(nums, k - 1);
     }
 };
 ```

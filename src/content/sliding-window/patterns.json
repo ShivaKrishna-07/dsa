@@ -11,8 +11,8 @@
       "Anagrams and permutation matching",
       "Fixed-length subarray sums or bounds"
     ],
-    "template": "for (int r = 0; r < n; r++) {\n    add(nums[r]);\n    if (r - l + 1 > k) {\n        remove(nums[l]);\n        l++;\n    }\n    if (r - l + 1 == k) {\n        updateAnswer();\n    }\n}",
-    "explanation": "Expand the right pointer by one, shrink from the left once the window exceeds size k, and update the answer whenever the window size equals k.",
+    "template": "int i = 0;\nint j = 0;\nwhile (j < n) {\n    add(nums[j]);\n    if (j - i + 1 == k) {\n        updateAnswer();\n        remove(nums[i]);\n        i++;\n    }\n    j++;\n}",
+    "explanation": "Expand j until the window size j - i + 1 equals k, record the answer, remove nums[i] and advance i, then advance j.",
     "problemsOrder": [
       "first-ve-in-every-window",
       "find-all-anagrams-in-str",
@@ -33,8 +33,8 @@
       "Longest substring without/with at most k characters",
       "Maximum erasure or subarray sum with constraints"
     ],
-    "template": "int l = 0;\nint ans = 0;\nfor (int r = 0; r < n; r++) {\n    add(s[r]);\n    while (invalid()) {\n        remove(s[l]);\n        l++;\n    }\n    ans = max(ans, r - l + 1);\n}",
-    "explanation": "Keep expanding r and updating state; whenever the window becomes invalid, advance l until it is valid again, then record the maximum length.",
+    "template": "int i = 0;\nint j = 0;\nint maxi = 0;\nwhile (j < n) {\n    add(s[j]);\n    while (i < n && invalid()) {\n        remove(s[i]);\n        i++;\n    }\n    maxi = max(maxi, j - i + 1);\n    j++;\n}",
+    "explanation": "Keep expanding j and updating state; whenever the window becomes invalid, advance i until it is valid again, then record the maximum length.",
     "problemsOrder": [
       "longest-substr-without-repeating-chars",
       "longest-repeating-char-replacement",
@@ -53,8 +53,8 @@
       "Minimum window substring / subsequence",
       "Exact K distinct elements via two-pass counting"
     ],
-    "template": "int l = 0;\nint ans = INT_MAX;\nfor (int r = 0; r < n; r++) {\n    add(s[r]);\n    while (valid()) {\n        ans = min(ans, r - l + 1);\n        remove(s[l]);\n        l++;\n    }\n}",
-    "explanation": "Once the window satisfies the target condition, record the current length and greedily advance l while it remains valid.",
+    "template": "int i = 0;\nint j = 0;\nint mini = INT_MAX;\nwhile (j < n) {\n    add(s[j]);\n    while (valid()) {\n        mini = min(mini, j - i + 1);\n        remove(s[i]);\n        i++;\n    }\n    j++;\n}",
+    "explanation": "Once the window satisfies the target condition, record the current length and greedily advance i while it remains valid, then advance j.",
     "problemsOrder": [
       "minimum-consecutive-cards-to-pick-up",
       "min-window-substring",
@@ -74,8 +74,8 @@
       "Count substrings containing all required characters",
       "Subarray counting with monotonic validity"
     ],
-    "template": "int l = 0;\nint ans = 0;\nfor (int r = 0; r < n; r++) {\n    add(s[r]);\n    while (valid()) {\n        ans += n - r;\n        remove(s[l]);\n        l++;\n    }\n}",
-    "explanation": "When a window [l..r] satisfies the condition, every substring starting at l and ending at r..n-1 is also valid, adding n - r to the count.",
+    "template": "int i = 0;\nint j = 0;\nint ans = 0;\nwhile (j < n) {\n    add(s[j]);\n    while (valid()) {\n        ans += n - j;\n        remove(s[i]);\n        i++;\n    }\n    j++;\n}",
+    "explanation": "When a window [i..j] satisfies the condition, every substring starting at i and ending at j..n-1 is also valid, adding n - j to the count.",
     "problemsOrder": [
       "no-of-substr-containing-all-3-char"
     ]
@@ -92,7 +92,7 @@
       "Sliding window maximum",
       "Bounded absolute difference or robot budget problems"
     ],
-    "template": "deque<int> dq;\nfor (int r = 0; r < n; r++) {\n    while (!dq.empty() && nums[dq.back()] <= nums[r]) {\n        dq.pop_back();\n    }\n    dq.push_back(r);\n    if (dq.front() <= r - k) {\n        dq.pop_front();\n    }\n}",
+    "template": "deque<int> dq;\nint i = 0;\nint j = 0;\nwhile (j < n) {\n    while (!dq.empty() && nums[dq.back()] <= nums[j]) {\n        dq.pop_back();\n    }\n    dq.push_back(j);\n    if (j - i + 1 == k) {\n        ans.push_back(nums[dq.front()]);\n        if (dq.front() == i) {\n            dq.pop_front();\n        }\n        i++;\n    }\n    j++;\n}",
     "explanation": "Maintain a monotonic deque of indices so the front always holds the window's extremum while stale or dominated indices are evicted.",
     "problemsOrder": [
       "sliding-window-max",

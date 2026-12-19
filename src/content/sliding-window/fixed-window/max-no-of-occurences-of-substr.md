@@ -55,28 +55,28 @@ public:
     int maxFreq(string s, int maxLetters, int minSize, int maxSize) {
         int n = s.size();
         unordered_map<string, int> freq;
-        int cnt[26] = {0};
-        int distinct = 0;
-        int l = 0;
+        unordered_map<char, int> mp;
+        int i = 0;
+        int j = 0;
         int ans = 0;
 
-        for (int r = 0; r < n; r++) {
-            if (cnt[s[r] - 'a']++ == 0) {
-                distinct++;
-            }
+        while (j < n) {
+            mp[s[j]]++;
 
-            if (r - l + 1 > minSize) {
-                if (--cnt[s[l] - 'a'] == 0) {
-                    distinct--;
+            if (j - i + 1 == minSize) {
+                if (mp.size() <= maxLetters) {
+                    string sub = s.substr(i, minSize);
+                    ans = max(ans, ++freq[sub]);
                 }
-                l++;
+
+                mp[s[i]]--;
+                if (mp[s[i]] == 0) {
+                    mp.erase(s[i]);
+                }
+                i++;
             }
 
-            // Shorter valid substrings always occur at least as often as longer ones
-            if (r - l + 1 == minSize && distinct <= maxLetters) {
-                string sub = s.substr(l, minSize);
-                ans = max(ans, ++freq[sub]);
-            }
+            j++;
         }
 
         return ans;
