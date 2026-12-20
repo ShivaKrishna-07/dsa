@@ -51,7 +51,7 @@ public:
     int minimumCardPickup(vector<int>& cards) {
         int n = cards.size();
         unordered_map<int, int> mp;
- i = , j = ;
+        int i = 0, j = 0;
         int mini = INT_MAX;
 
         while (j < n) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const LayoutContext = createContext({
   layoutMode: "standard",
@@ -34,14 +34,14 @@ export function LayoutProvider({ children }) {
     } catch (e) {}
   }, []);
 
-  const setLayoutMode = (mode) => {
+  const setLayoutMode = useCallback((mode) => {
     setLayoutModeState(mode);
     try {
       localStorage.setItem("dsa_layout_mode", mode);
     } catch (e) {}
-  };
+  }, []);
 
-  const toggleLayoutMode = () => {
+  const toggleLayoutMode = useCallback(() => {
     setLayoutModeState((prev) => {
       const next = prev === "sheet" ? "standard" : "sheet";
       try {
@@ -49,31 +49,54 @@ export function LayoutProvider({ children }) {
       } catch (e) {}
       return next;
     });
-  };
+  }, []);
 
-  const updateActiveProblemMeta = (meta) => {
-    setActiveProblemMeta(meta);
-    try {
-      if (meta) {
-        localStorage.setItem("dsa_active_problem_meta", JSON.stringify(meta));
+  const updateActiveProblemMeta = useCallback((meta) => {
+    setActiveProblemMeta((prev) => {
+      if (
+        prev?.topicSlug === meta?.topicSlug &&
+        prev?.patternSlug === meta?.patternSlug &&
+        prev?.problemSlug === meta?.problemSlug
+      ) {
+        return prev;
       }
-    } catch (e) {}
-  };
+      try {
+        if (meta) {
+          localStorage.setItem("dsa_active_problem_meta", JSON.stringify(meta));
+        }
+      } catch (e) {}
+      return meta;
+    });
+  }, []);
+
+  const setActiveProblemSlug = useCallback((slug) => {
+    setActiveProblemMeta((prev) => {
+      if (prev?.problemSlug === slug) {
+        return prev;
+      }
+      const next = prev ? { ...prev, problemSlug: slug } : { problemSlug: slug };
+      try {
+        localStorage.setItem("dsa_active_problem_meta", JSON.stringify(next));
+      } catch (e) {}
+      return next;
+    });
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      layoutMode: mounted ? layoutMode : "standard",
+      toggleLayoutMode,
+      setLayoutMode,
+      activeProblemMeta,
+      setActiveProblemMeta: updateActiveProblemMeta,
+      activeProblemSlug: activeProblemMeta?.problemSlug || null,
+      setActiveProblemSlug
+    }),
+    [mounted, layoutMode, toggleLayoutMode, setLayoutMode, activeProblemMeta, updateActiveProblemMeta, setActiveProblemSlug]
+  );
 
   return (
-    <LayoutContext.Provider
-      value={{
-        layoutMode: mounted ? layoutMode : "standard",
-        toggleLayoutMode,
-        setLayoutMode,
-        activeProblemMeta,
-        setActiveProblemMeta: updateActiveProblemMeta,
-        activeProblemSlug: activeProblemMeta?.problemSlug || null,
-        setActiveProblemSlug: (slug) => {
-          updateActiveProblemMeta(activeProblemMeta ? { ...activeProblemMeta, problemSlug: slug } : { problemSlug: slug });
-        }
-      }}
-    >
+    <LayoutContext.Provider value={value}>
       {children}
     </LayoutContext.Provider>
   );

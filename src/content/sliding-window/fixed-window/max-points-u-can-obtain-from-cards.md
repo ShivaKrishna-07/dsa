@@ -72,7 +72,7 @@ public:
             return total;
         }
 
- i = , j = ;
+        int i = 0, j = 0;
         int sum = 0;
         int mini = INT_MAX;
 

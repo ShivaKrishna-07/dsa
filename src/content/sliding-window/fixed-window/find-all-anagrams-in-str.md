@@ -67,7 +67,7 @@ public:
         }
 
         vector<int> res;
- i = , j = ;
+        int i = 0, j = 0;
 
         while (j < n) {
             win[s[j] - 'a']++;

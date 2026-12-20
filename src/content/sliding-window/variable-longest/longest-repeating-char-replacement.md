@@ -53,7 +53,7 @@ public:
     int characterReplacement(string s, int k) {
         int freq[26] = {0};
         int n = s.size();
- i = , j = ;
+        int i = 0, j = 0;
         int maxFreq = 0;
         int maxi = 0;
 

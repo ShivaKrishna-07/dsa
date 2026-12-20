@@ -67,7 +67,7 @@ public:
         int n = nums.size();
         deque<int> maxDq;
         deque<int> minDq;
- i = , j = ;
+        int i = 0, j = 0;
         int maxi = 0;
 
         while (j < n) {

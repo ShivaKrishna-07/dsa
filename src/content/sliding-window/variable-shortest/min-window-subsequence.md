@@ -55,7 +55,7 @@ public:
     string minWindow(string str1, string str2) {
         int n = str1.size();
         int m = str2.size();
- i = , j = ;
+        int i = 0, j = 0;
         int minLen = INT_MAX;
         int start = -1;
 

@@ -65,7 +65,7 @@ public:
         int n = chargeTimes.size();
         deque<int> dq;
         long long runSum = 0;
- i = , j = ;
+        int i = 0, j = 0;
         int maxi = 0;
 
         while (j < n) {

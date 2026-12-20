@@ -56,7 +56,7 @@ public:
         int n = s.size();
         unordered_map<string, int> freq;
         unordered_map<char, int> mp;
- i = , j = ;
+        int i = 0, j = 0;
         int ans = 0;
 
         while (j < n) {
