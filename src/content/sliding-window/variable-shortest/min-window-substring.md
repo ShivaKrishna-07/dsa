@@ -70,8 +70,7 @@ public:
             mp[ch]++;
         }
 
-        int i = 0;
-        int j = 0;
+ i = , j = ;
         int cnt = 0;
         int sIdx = -1;
         int minLen = INT_MAX;

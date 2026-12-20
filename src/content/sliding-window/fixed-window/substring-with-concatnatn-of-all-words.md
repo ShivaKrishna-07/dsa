@@ -81,8 +81,7 @@ public:
         // Run a word-aligned sliding window for each possible modulo offset
         for (int offset = 0; offset < wLen; offset++) {
             unordered_map<string, int> seen;
-            int i = offset;
-            int j = offset;
+ i = , j = ;
             int cnt = 0;
 
             while (j + wLen <= n) {

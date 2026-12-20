@@ -75,16 +75,6 @@ export default function LeetCodeWorkspace({ problem, prevProblem, nextProblem, t
   const youtubeUrl = problem.platforms?.youtube;
   const articleUrl = problem.platforms?.article;
 
-  const navigateTo = (href) => {
-    if (!href) return;
-    try {
-      router.push(href);
-    } catch (e) {}
-    if (typeof window !== "undefined") {
-      window.location.href = href;
-    }
-  };
-
   // Keyboard navigation for previous/next problems
   useEffect(() => {
     function handleKeyDown(event) {
@@ -97,15 +87,15 @@ export default function LeetCodeWorkspace({ problem, prevProblem, nextProblem, t
       }
 
       if (event.key === "ArrowLeft" && prevProblem) {
-        navigateTo(prevProblem.href);
+        router.push(prevProblem.href);
       } else if (event.key === "ArrowRight" && nextProblem) {
-        navigateTo(nextProblem.href);
+        router.push(nextProblem.href);
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [prevProblem, nextProblem]);
+  }, [prevProblem, nextProblem, router]);
 
   return (
     <div className="flex flex-col lg:grid lg:grid-cols-2 gap-3 w-full h-[calc(100vh-4.25rem)] overflow-hidden">
@@ -183,10 +173,6 @@ export default function LeetCodeWorkspace({ problem, prevProblem, nextProblem, t
               {prevProblem ? (
                 <Link
                   href={prevProblem.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateTo(prevProblem.href);
-                  }}
                   className="flex h-6.5 w-6.5 items-center justify-center rounded-md text-ink-400 hover:bg-ink-800 hover:text-ink-100 transition cursor-pointer"
                   title={`Previous: ${prevProblem.title} (Left Arrow)`}
                   aria-label={`Previous: ${prevProblem.title}`}
@@ -208,10 +194,6 @@ export default function LeetCodeWorkspace({ problem, prevProblem, nextProblem, t
               {nextProblem ? (
                 <Link
                   href={nextProblem.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateTo(nextProblem.href);
-                  }}
                   className="flex h-6.5 w-6.5 items-center justify-center rounded-md text-ink-400 hover:bg-ink-800 hover:text-ink-100 transition cursor-pointer"
                   title={`Next: ${nextProblem.title} (Right Arrow)`}
                   aria-label={`Next: ${nextProblem.title}`}

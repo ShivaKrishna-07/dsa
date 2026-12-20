@@ -52,8 +52,7 @@ public:
     int maximumUniqueSubarray(vector<int>& nums) {
         unordered_map<int, int> mp;
         int n = nums.size();
-        int i = 0;
-        int j = 0;
+ i = , j = ;
         int sum = 0;
         int maxi = 0;
 

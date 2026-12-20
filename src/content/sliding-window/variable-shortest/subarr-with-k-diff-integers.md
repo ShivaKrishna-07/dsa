@@ -65,8 +65,7 @@ private:
         int n = nums.size();
         int ans = 0;
         unordered_map<int, int> mp;
-        int i = 0;
-        int j = 0;
+ i = , j = ;
 
         while (j < n) {
             mp[nums[j]]++;

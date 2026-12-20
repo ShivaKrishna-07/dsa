@@ -61,8 +61,7 @@ public:
         int n = arr.size();
         deque<int> dq;
         vector<int> res;
-        int i = 0;
-        int j = 0;
+ i = , j = ;
 
         while (j < n) {
             if (arr[j] < 0) {

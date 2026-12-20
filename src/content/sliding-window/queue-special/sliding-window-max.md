@@ -63,8 +63,7 @@ public:
         int n = nums.size();
         deque<int> dq;
         vector<int> res;
-        int i = 0;
-        int j = 0;
+ i = , j = ;
 
         while (j < n) {
             // Discard smaller elements from back as they are dominated by nums[j]

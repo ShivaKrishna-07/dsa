@@ -59,8 +59,7 @@ public:
     int numberOfSubstrings(string s) {
         int n = s.size();
         unordered_map<char, int> mp;
-        int i = 0;
-        int j = 0;
+ i = , j = ;
         int ans = 0;
 
         while (j < n) {

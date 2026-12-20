@@ -142,65 +142,6 @@ export default function NavbarBreadcrumb({ tree = [] }) {
   const pattern = topic?.patterns.find((item) => item.slug === patternSlug);
   const problem = pattern?.problems.find((item) => item.slug === problemSlug);
 
-  // Calculate prev and next problem safely
-  const allProblems = [];
-  tree.forEach((t) => {
-    t.patterns.forEach((p) => {
-      p.problems.forEach((prob) => {
-        allProblems.push({
-          topicSlug: t.slug,
-          patternSlug: p.slug,
-          problemSlug: prob.slug,
-          href: `/${t.slug}/${p.slug}/${prob.slug}`,
-          title: prob.title
-        });
-      });
-    });
-  });
-
-  const currentIndex = allProblems.findIndex(
-    (p) => p.topicSlug === topicSlug && p.patternSlug === patternSlug && p.problemSlug === problemSlug
-  );
-
-  const prevProblem = currentIndex > 0 ? allProblems[currentIndex - 1] : null;
-  const nextProblem = currentIndex >= 0 && currentIndex < allProblems.length - 1 ? allProblems[currentIndex + 1] : null;
-
-  // Keyboard navigation hook called unconditionally before any return
-  useEffect(() => {
-    if (!problem) return;
-
-    function handleKeyDown(event) {
-      if (
-        document.activeElement.tagName === "INPUT" ||
-        document.activeElement.tagName === "TEXTAREA" ||
-        document.activeElement.isContentEditable
-      ) {
-        return;
-      }
-
-      if (event.key === "ArrowLeft" && prevProblem) {
-        if (typeof window !== "undefined") window.location.href = prevProblem.href;
-      } else if (event.key === "ArrowRight" && nextProblem) {
-        if (typeof window !== "undefined") window.location.href = nextProblem.href;
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [problem, prevProblem, nextProblem, router]);
-
-  const navigateTo = (e, href) => {
-    if (!href) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    try {
-      router.push(href);
-    } catch (err) {}
-    if (typeof window !== "undefined") {
-      window.location.href = href;
-    }
-  };
-
   if (pathname === "/interview-experiences") {
     return (
       <div className="flex items-center min-w-0 flex-1 overflow-hidden">
@@ -210,7 +151,6 @@ export default function NavbarBreadcrumb({ tree = [] }) {
         >
           <Link
             href="/"
-            onClick={(e) => navigateTo(e, "/")}
             className="rounded-lg px-2 py-1 font-medium transition hover:bg-ink-800/70 hover:text-ink-100 whitespace-nowrap cursor-pointer"
           >
             Sheet
@@ -277,7 +217,6 @@ export default function NavbarBreadcrumb({ tree = [] }) {
                 {item.href ? (
                   <Link
                     href={item.href}
-                    onClick={(e) => navigateTo(e, item.href)}
                     onContextMenu={(e) => openMenu(e, item)}
                     className="rounded-lg px-2 py-1 font-medium transition hover:bg-ink-800/70 hover:text-ink-100 whitespace-nowrap cursor-pointer"
                   >
